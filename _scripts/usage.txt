@@ -1,0 +1,38 @@
+usage: node _scripts/update-wiki.mjs [flags]
+
+  --wiki-dir <path>       wiki folder (default: ~/wiki, or WIKI_DIR)
+  --sessions-dir <path>   where session .jsonl files live
+                          default order: PI_CODING_AGENT_SESSION_DIR,
+                          PI_CODING_AGENT_DIR/sessions, ~/.pi/agent/sessions
+  --cli <name|path>       agent CLI (default: pi). On Windows a bare "pi" works
+                          because the call goes through a shell.
+  --cli-arg <arg>         extra argument for the CLI (repeatable, or "cliArgs"
+                          in the config file)
+  --model <name>          passed to the CLI (also required by the model guard)
+  --provider <name>       passed to the CLI; the guard refuses cloud providers
+  --tools <list>          tool allowlist for the agent (default read,edit,write;
+                          "" gives none, "read,edit,write,bash" adds a shell)
+  --local-provider <name> accept one more provider name as local (repeatable)
+  --since <ISO date>      read messages starting at this time
+  --since-days <n>        read messages from the last n days
+  --max-chars <n>         digest cap (default 60000; a truncated digest warns)
+  --max-per-message <n>   per-message cap (default 2000)
+  --max-deletions <n>     roll back if more than n lines were removed
+                          (default 40, 0 disables)
+  --dry-run               build the digest, write it to _scripts/logs/,
+                          do not call the model, do not touch the wiki
+  --no-redact             skip the secret-redaction pass (not recommended)
+  --no-git                do not commit; also disables the rollback guards
+  --allow-remote          let the job use a non-local provider (explicit opt-in)
+  --allow-dirty           run even if the wiki has uncommitted changes
+                          (a rollback would then take them away: avoid this)
+
+Config file, keys are the same names in camelCase, flags win:
+  _scripts/wiki.config.json    see _scripts/wiki.config.json.example
+
+Guards, in order:
+  1. the provider must be in localProviders (cloud names are refused)
+  2. the wiki must be a clean git repo (so a rollback can undo the run)
+  3. the digest is redacted before it is trimmed
+  4. after the run: files outside people/ projects/ topics/ clients/ index.md
+     todo.md  -> rollback;  more removed lines than maxDeletions -> rollback

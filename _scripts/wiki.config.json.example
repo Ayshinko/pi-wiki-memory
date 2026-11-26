@@ -1,0 +1,11 @@
+{
+  "provider": "",
+  "model": "",
+  "cli": "pi",
+  "cliArgs": [],
+  "tools": "read,edit,write",
+  "localProviders": ["ollama", "lmstudio", "llama.cpp", "vllm"],
+  "maxChars": 60000,
+  "maxPerMessage": 2000,
+  "maxDeletions": 40
+}

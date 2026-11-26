@@ -1,0 +1,5 @@
+_scripts/logs/
+_scripts/last-run.txt
+_scripts/wiki.config.json
+.DS_Store
+*.log
